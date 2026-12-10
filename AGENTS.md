@@ -636,7 +636,7 @@ Add partial approval to inventory requests
 
 ## 13. Deployment
 
-Hosting is **not decided yet** (school LAN server or cloud). Keep the app deployable to either:
+Cloud hosting: client on **Vercel** (`client/vercel.json` rewrites `/api/*` to the API, so the cookie stays same-origin), API on **Render** (root `server`, start `npm run db:setup && npm start`), database on **Neon** (`DATABASE_URL`, direct connection string, SSL always on). Render's free plan sleeps when idle; an external pinger calls `GET /api/v1/health` (no database query) during school hours. Keep the app deployable to a school LAN server as well:
 
 - All environment-specific values come from `.env` (no hard-coded hosts, ports, or URLs).
 - Cookies: `secure` only when `NODE_ENV=production` and served over HTTPS; support `COOKIE_SECURE` override for LAN/HTTP setups.
