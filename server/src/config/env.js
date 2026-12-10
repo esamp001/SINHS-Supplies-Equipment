@@ -33,18 +33,34 @@ const durationToMs = (value) => {
   return Number(match[1]) * units[match[2]];
 };
 
-/** Application configuration loaded from `.env`. */
-export const ENV = Object.freeze({
-  port: Number(process.env.PORT || 4000),
-  nodeEnv: process.env.NODE_ENV || 'development',
-  isProduction: process.env.NODE_ENV === 'production',
-  db: {
+/**
+ * Builds the PostgreSQL connection settings. A hosted database (e.g. Neon) is reached through
+ * DATABASE_URL and requires SSL; a local database uses the separate DB_* values without SSL.
+ * @returns {Object} Connection settings for Knex/pg.
+ * @throws {Error} When neither DATABASE_URL nor the required DB_* values are set.
+ */
+const buildDbConnection = () => {
+  const databaseUrl = process.env.DATABASE_URL;
+
+  if (databaseUrl) {
+    return { connectionString: databaseUrl, ssl: true };
+  }
+
+  return {
     host: process.env.DB_HOST || 'localhost',
     port: Number(process.env.DB_PORT || 5432),
     user: required('DB_USER'),
     password: required('DB_PASSWORD'),
     database: required('DB_NAME'),
-  },
+  };
+};
+
+/** Application configuration loaded from `.env`. */
+export const ENV = Object.freeze({
+  port: Number(process.env.PORT || 4000),
+  nodeEnv: process.env.NODE_ENV || 'development',
+  isProduction: process.env.NODE_ENV === 'production',
+  db: buildDbConnection(),
   jwtSecret: required('JWT_SECRET'),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   jwtExpiresInMs: durationToMs(process.env.JWT_EXPIRES_IN || '7d'),
